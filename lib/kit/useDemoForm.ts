@@ -1,10 +1,15 @@
 "use client";
 
 import { useCallback, useId, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { focusInFrame } from "./focusInFrame";
 
 /**
  * Validation + success state for demo forms. Nothing is ever sent anywhere: on a valid
  * submit the form waits briefly (so it feels real) and then reports success.
+ *
+ * Success screen: put ref={f.successRef} on its container (with role="status") and end it with
+ * <DemoNote />, so the message ends with "Demo, nothing was sent." The container gets focus and is
+ * scrolled into view when it appears, because it replaces the form the visitor was looking at.
  */
 export type Rule = (value: string, values: Record<string, string>) => string | null;
 
@@ -99,7 +104,7 @@ export function useDemoForm<K extends string>(schema: Record<K, Rule[]>, initial
     setErrors(next);
     setTouched((t) => ({ ...t, ...Object.fromEntries(names.map((n) => [n, true])) }));
     if (firstBad) {
-      requestAnimationFrame(() => document.getElementById(id(firstBad as K))?.focus());
+      requestAnimationFrame(() => focusInFrame(document.getElementById(id(firstBad as K))));
       return false;
     }
     return true;
@@ -123,5 +128,12 @@ export function useDemoForm<K extends string>(schema: Record<K, Rule[]>, initial
     setStatus("idle");
   };
 
-  return { values, setValue, errors, field, id, errorId, validate, handleSubmit, status, reset };
+  /** Ref for the success message: focuses it (and scrolls it into view) when it mounts. */
+  const successRef = useCallback((el: HTMLElement | null) => {
+    if (!el) return;
+    if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+    requestAnimationFrame(() => focusInFrame(el));
+  }, []);
+
+  return { values, setValue, errors, field, id, errorId, validate, handleSubmit, status, reset, successRef };
 }

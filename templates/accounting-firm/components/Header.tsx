@@ -2,7 +2,7 @@
 
 import Link from "@/lib/kit/Link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useMobileMenu } from "@/lib/kit/useMobileMenu";
 import { templateHref } from "@/lib/kit/paths";
 
 const slug = "accounting-firm";
@@ -14,20 +14,21 @@ const nav = [
 
 export function Header() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [pathname]);
+  const menu = useMobileMenu();
+  const open = menu.open;
 
   return (
     <header className="hdr">
       <div className="wrap hdr__in">
-        <Link href={templateHref(slug)} className="mark" aria-label="Halden & Marsh, CPAs, home">
+        <Link href={templateHref(slug)} className="mark">
           <span className="mark__name">Halden &amp; Marsh</span>
           <span className="mark__sub">Certified Public Accountants</span>
+          <span className="sr">, home</span>
         </Link>
-        <button type="button" className="hdr__toggle" aria-expanded={open} aria-controls="hm-nav" onClick={() => setOpen((o) => !o)}>
+        <button {...menu.toggleProps} className="hdr__toggle" aria-controls="hm-nav">
           {open ? "Close" : "Menu"}
         </button>
-        <nav id="hm-nav" className="hdr__nav" data-open={open} aria-label="Main">
+        <nav ref={menu.navRef} id="hm-nav" className="hdr__nav" data-open={open} aria-label="Main">
           <ul>
             {nav.map((n) => {
               const href = templateHref(slug, n.path);

@@ -29,7 +29,7 @@ export function EstimateForm() {
 
   if (f.status === "success") {
     return (
-      <div className="est est--done" role="status">
+      <div className="est est--done" role="status" ref={f.successRef}>
         <p className="est__done-h">Thanks, {f.values.name.split(" ")[0]}. Your project is in our queue.</p>
         <p>Jen, our estimator, will email you within two business days to set up a free site visit.</p>
         <DemoNote className="demo-note" />

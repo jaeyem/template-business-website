@@ -1,16 +1,26 @@
 import { templates } from "@/lib/generated/registry";
-import { MAIN_SITE_ORIGIN, SITE_URL } from "@/lib/site";
+import { MAIN_SITE_ORIGIN, MAIN_SITE_ORIGINS, SITE_URL } from "@/lib/site";
 import { templateHref } from "@/lib/kit/paths";
 
-/** The JSON served at /templates.json (and /api/templates.json) for the main site's viewer. */
+/**
+ * The JSON served at /templates.json (and /api/templates.json) for the main site's viewer.
+ *
+ * Manifest version 1. Never rename or remove a field, and never change a field's type: the main
+ * site reads these. New fields must be optional extras (marked "added" below).
+ */
 export function buildManifest() {
   return {
     version: 1,
     baseUrl: SITE_URL,
+    // Kept as a single string (the www origin) for existing readers.
     allowedOrigin: MAIN_SITE_ORIGIN,
+    // Added: every main-site origin that may frame templates and receive messages.
+    allowedOrigins: MAIN_SITE_ORIGINS,
     events: {
       ready: '{ type: "template-ready", slug, path }',
       navigate: '{ type: "template-navigate", slug, path }',
+      // Added: the viewer may send this to the iframe; the template answers with template-ready.
+      hello: '{ type: "viewer-hello" }',
     },
     templates: templates.map((t) => ({
       slug: t.slug,

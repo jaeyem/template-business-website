@@ -592,7 +592,7 @@ textarea {
   color: #3f7a4f;
 }
 .diet__mark--gf {
-  color: #9a6a12;
+  color: #7f5608;
 }
 .mlist--compact .mlist__h {
   position: absolute;
@@ -1333,4 +1333,9 @@ textarea {
 .story__img img,
 .reel figure img {
   background: var(--rule);
+}
+
+/* Containers focused by script (skip-link target, form success messages) need no focus ring. */
+[tabindex="-1"]:focus {
+  outline: none;
 }

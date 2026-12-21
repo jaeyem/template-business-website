@@ -52,7 +52,7 @@ export function QuoteForm() {
   if (f.status === "success") {
     const urgent = f.values.urgency === "now";
     return (
-      <div className="quote quote--done" role="status">
+      <div className="quote quote--done" role="status" ref={f.successRef}>
         <span className="quote__check">
           <Icon name="check" size={32} />
         </span>

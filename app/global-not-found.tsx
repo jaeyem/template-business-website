@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Not found", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "Not found",
+  robots: { index: false, follow: false },
+  // Inline icon, so browsers do not request a /favicon.ico that does not exist.
+  icons: { icon: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%231b1d21%22/%3E%3C/svg%3E" },
+};
 
 export default function GlobalNotFound() {
   return (

@@ -6,6 +6,8 @@
   --blush: #f2d7d0;
   --porcelain: #fbf7f5;
   --brass: #a9834e;
+  /* Brass dark enough for small text (AA on porcelain). */
+  --brass-ink: #7c5d31;
   --ink: #241a20;
   --mauve: #7d5c70;
   --line: #e6d9d4;
@@ -587,7 +589,7 @@ textarea {
 }
 .sty__level {
   font-size: 0.875rem;
-  color: var(--brass);
+  color: var(--brass-ink);
   font-weight: 500;
 }
 .sty__name {
@@ -728,7 +730,7 @@ textarea {
 .bk__cat-h {
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--brass);
+  color: var(--brass-ink);
 }
 .bk__stylists {
   display: grid;
@@ -1043,7 +1045,7 @@ textarea {
 }
 .q figcaption span {
   font-weight: 400;
-  color: var(--mauve);
+  color: #664457; /* mauve, deepened for AA on the blush panel */
 }
 .q__controls {
   display: flex;
@@ -1186,4 +1188,9 @@ textarea {
 .sty__img img,
 .gal__item img {
   background: var(--blush);
+}
+
+/* Containers focused by script (skip-link target, form success messages) need no focus ring. */
+[tabindex="-1"]:focus {
+  outline: none;
 }

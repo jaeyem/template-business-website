@@ -38,11 +38,11 @@ const gallery = [
 export default function SalonHome() {
   return (
     <div id="top">
-      <a className="skip" href="#book">
-        Skip to booking
+      <a className="skip" href="#main">
+        Skip to content
       </a>
       <Header />
-      <main>
+      <main id="main" tabIndex={-1}>
         <section className="hero">
           <div className="hero__text">
             <h1 className="hero__h">

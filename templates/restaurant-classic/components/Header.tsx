@@ -2,7 +2,7 @@
 
 import Link from "@/lib/kit/Link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useMobileMenu } from "@/lib/kit/useMobileMenu";
 import { templateHref } from "@/lib/kit/paths";
 
 const slug = "restaurant-classic";
@@ -14,8 +14,8 @@ const nav = [
 
 export function Header() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [pathname]);
+  const menu = useMobileMenu();
+  const open = menu.open;
 
   return (
     <header className="hdr">
@@ -24,17 +24,11 @@ export function Header() {
           Verdella
           <span className="hdr__sub">Trattoria &amp; wood oven</span>
         </Link>
-        <button
-          type="button"
-          className="hdr__toggle"
-          aria-expanded={open}
-          aria-controls="site-nav"
-          onClick={() => setOpen((o) => !o)}
-        >
+        <button {...menu.toggleProps} className="hdr__toggle" aria-controls="site-nav">
           <span className="hdr__bars" aria-hidden="true" />
           {open ? "Close" : "Menu"}
         </button>
-        <nav id="site-nav" className="hdr__nav" data-open={open} aria-label="Main">
+        <nav ref={menu.navRef} id="site-nav" className="hdr__nav" data-open={open} aria-label="Main">
           <ul>
             {nav.map((item) => {
               const href = templateHref(slug, item.path);

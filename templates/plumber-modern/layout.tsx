@@ -15,7 +15,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <Header />
-      <main id="main">{children}</main>
+      <main id="main" tabIndex={-1}>{children}</main>
       <Footer />
       <CallBar />
     </TemplateDocument>

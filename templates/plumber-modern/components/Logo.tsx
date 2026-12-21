@@ -7,7 +7,7 @@ export function Logo() {
         <path d="M13.5 20.5a3.5 3.5 0 0 0 3.5 3.5" stroke="#FFC72C" strokeWidth="2" fill="none" strokeLinecap="round" />
       </svg>
       <span className="logo__text">
-        <span className="logo__name">Tidewell</span>
+        <span className="logo__name">Tidewell</span>{" "}
         <span className="logo__sub">Plumbing &amp; Drain</span>
       </span>
     </span>

@@ -39,9 +39,20 @@ body {
   font-size: 1.0625rem;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  padding-bottom: 76px;
+  /* Room for the fixed mobile call bar (.callbar: 74px + the safe-area inset), so it never
+     covers the footer or the last form button. */
+  padding-bottom: calc(var(--callbar) + env(safe-area-inset-bottom));
+}
+html {
+  --callbar: 76px;
+  /* Keeps fields and buttons reached with Tab clear of the call bar. */
+  scroll-padding-bottom: calc(var(--callbar) + 12px + env(safe-area-inset-bottom));
 }
 @media (min-width: 860px) {
+  html {
+    --callbar: 0px;
+    scroll-padding-bottom: 0;
+  }
   body {
     padding-bottom: 0;
   }
@@ -1563,4 +1574,9 @@ textarea {
 /* Lazy photo tone while loading. */
 .how__media img {
   background: var(--fog);
+}
+
+/* Containers focused by script (skip-link target, form success messages) need no focus ring. */
+[tabindex="-1"]:focus {
+  outline: none;
 }

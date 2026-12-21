@@ -52,7 +52,7 @@ export function ReserveForm() {
   if (f.status === "success") {
     const when = new Date(`${f.values.date}T00:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
     return (
-      <div className="rsv rsv--done" role="status">
+      <div className="rsv rsv--done" role="status" ref={f.successRef}>
         <p className="rsv__done-h">Your table is held, {f.values.name.split(" ")[0]}.</p>
         <p>
           Table for {party} on {when} at {label12(f.values.time)}. We hold tables for 15 minutes, so call us if you’re running late.

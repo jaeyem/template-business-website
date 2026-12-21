@@ -30,11 +30,11 @@ export default function ServicesPage() {
       </header>
       <div className="wrap svcpage">
         <Tabs ariaLabel="Service categories" labels={groups.map((g) => g.label)} classNames={{ list: "stabs", tab: "stabs__tab", panel: "stabs__panel" }}>
-          {groups.map((g) => (
+          {groups.map((g, i) => (
             <div key={g.id} className="gpanel">
               <div className="gpanel__intro">
                 <p>{g.intro}</p>
-                <Image src={pics[g.id]} alt={alts[g.id]} sizes="(min-width: 1000px) 30vw, 100vw" quality={60} />
+                <Image src={pics[g.id]} alt={alts[g.id]} sizes="(min-width: 1000px) 30vw, 100vw" quality={60} loading={i === 0 ? "eager" : undefined} />
               </div>
               <ul className="plist">
                 {services

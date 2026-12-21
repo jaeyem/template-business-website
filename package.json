@@ -10,7 +10,8 @@
     "start": "next start",
     "thumbnails": "node scripts/thumbnails.mjs",
     "check": "node scripts/check-embed.mjs",
-    "typecheck": "node scripts/generate-routes.mjs && tsc --noEmit"
+    "typecheck": "node scripts/generate-routes.mjs && tsc --noEmit",
+    "site-shots": "node scripts/site-shots.mjs"
   },
   "engines": {
     "node": ">=20.9"
@@ -24,6 +25,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.14.1",
     "playwright": "^1.66.1",
     "sharp": "^0.35.6",
     "typescript": "^7.1.2"

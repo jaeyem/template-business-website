@@ -2,7 +2,7 @@
 
 import Link from "@/lib/kit/Link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useMobileMenu } from "@/lib/kit/useMobileMenu";
 import { templateHref } from "@/lib/kit/paths";
 import { business } from "../content";
 import { Icon } from "./Icon";
@@ -17,8 +17,8 @@ const nav = [
 
 export function Header() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [pathname]);
+  const menu = useMobileMenu();
+  const open = menu.open;
 
   return (
     <>
@@ -38,7 +38,7 @@ export function Header() {
           <Link href={templateHref(slug)} aria-label="Tidewell Plumbing & Drain, home">
             <Logo />
           </Link>
-          <button type="button" className="hdr__toggle" aria-expanded={open} aria-controls="pm-nav" onClick={() => setOpen((o) => !o)}>
+          <button {...menu.toggleProps} className="hdr__toggle" aria-controls="pm-nav">
             <span className="sr">Navigation</span>
             <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
               {open ? (
@@ -48,7 +48,7 @@ export function Header() {
               )}
             </svg>
           </button>
-          <nav id="pm-nav" className="hdr__nav" data-open={open} aria-label="Main">
+          <nav ref={menu.navRef} id="pm-nav" className="hdr__nav" data-open={open} aria-label="Main">
             <ul>
               {nav.map((n) => {
                 const href = templateHref(slug, n.path);

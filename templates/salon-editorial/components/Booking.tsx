@@ -82,7 +82,7 @@ export function Booking() {
 
   if (f.status === "success" && service && chosenDay) {
     return (
-      <div className="bk bk--done" role="status">
+      <div className="bk bk--done" role="status" ref={f.successRef}>
         <p className="bk__done-h">See you soon, {f.values.name.split(" ")[0]}.</p>
         <dl className="bk__summary">
           <div>

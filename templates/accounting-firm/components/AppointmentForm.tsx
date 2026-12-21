@@ -29,7 +29,7 @@ export function AppointmentForm() {
 
   if (f.status === "success") {
     return (
-      <div className="appt appt--done" role="status">
+      <div className="appt appt--done" role="status" ref={f.successRef}>
         <p className="appt__done-h">Thank you, {f.values.name.split(" ")[0]}.</p>
         <p>
           We’ve noted your request for {f.values.service.toLowerCase()} by {f.values.meeting === "office" ? "an office visit" : f.values.meeting === "phone" ? "phone" : "video call"}. Our

@@ -1323,3 +1323,8 @@ textarea {
 .est__field select {
   width: 100%;
 }
+
+/* Containers focused by script (skip-link target, form success messages) need no focus ring. */
+[tabindex="-1"]:focus {
+  outline: none;
+}

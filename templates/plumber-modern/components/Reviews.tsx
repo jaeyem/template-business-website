@@ -12,7 +12,7 @@ export function Reviews() {
     >
       {reviews.map((r) => (
         <figure key={r.name} className="rev">
-          <div className="rev__stars" aria-label="5 out of 5 stars">
+          <div className="rev__stars" role="img" aria-label="5 out of 5 stars">
             {Array.from({ length: 5 }, (_, i) => (
               <Icon key={i} name="star" size={18} />
             ))}

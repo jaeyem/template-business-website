@@ -54,7 +54,7 @@ export function Footer() {
       </div>
       <div className="wrap">
         <p className="ftr__fine">
-          © 2026 Halden &amp; Marsh, CPAs. Fictional firm created for a website template preview. Nothing here is tax advice.
+          © 2026 Halden &amp; Marsh, CPAs. Fictional business created for a website template preview. Nothing here is tax advice.
         </p>
       </div>
     </footer>
