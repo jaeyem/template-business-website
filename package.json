@@ -1,0 +1,31 @@
+{
+  "name": "studiovertix-templates",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generate-routes.mjs",
+    "dev": "node scripts/generate-routes.mjs && next dev",
+    "build": "node scripts/generate-routes.mjs && next build",
+    "start": "next start",
+    "thumbnails": "node scripts/thumbnails.mjs",
+    "check": "node scripts/check-embed.mjs",
+    "typecheck": "node scripts/generate-routes.mjs && tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20.9"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2"
+  }
+}
