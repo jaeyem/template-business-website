@@ -16,6 +16,12 @@ Live at **https://template-business-website.vercel.app**.
 
 Slugs are permanent: the main site links to them. Current templates: `accounting-firm` (Ledger), `contractor-portfolio` (Blueprint), `plumber-modern` (Workhorse), `restaurant-classic` (Trattoria), `salon-editorial` (Atelier).
 
+## Device frames (December 2026)
+
+The main site's viewer now shows each template inside a drawn iPhone, iPad or monitor. Only one thing changed on this host for it: templates accept a `viewer-device` message (see [Messages](#messages)). On phone and tablet they hide their scrollbars and show a touch cursor. The manifest's `events` lists the new message under the added key `device`. `npm run check` tests that the message works from the parent and is ignored from anywhere else.
+
+Testing the frames also turned up a production bug, now fixed in `lib/kit/Image.tsx`. On studiovertix.com a template runs in a cross-site iframe. Chrome chose the srcset size for a responsive hero preload before such a frame knew its width, so it downloaded a small copy first, then the right one, and warned that the preload went unused. This happened on 7 of the 9 pages with a hero image. Eager responsive images now load at high priority without a preload link. They're wrapped in a `display: contents` `<picture>`, because React would otherwise add the preload itself. Mobile Lighthouse on those pages stays at 95 to 97, with CLS 0. `npm run check` now serves its test parent from `127.0.0.1`, a different site from the app, so problems like this show up in the check.
+
 ## What changed in the December 2026 audit
 
 Goal: the live viewer on the main site works smoothly at every width. Nothing was rebuilt, no URL changed, and no manifest field was renamed, removed or retyped.
@@ -216,6 +222,8 @@ Templates post these to the parent window. They're addressed to the parent's act
 | `{ type: "template-navigate", slug, path }` | On every page change inside the template, including back and forward. |
 
 The viewer may send `{ type: "viewer-hello" }` to the iframe at any time. The template answers with `template-ready` (with the current `path`) once it is ready. Use this when the viewer's listener may attach after the iframe loaded.
+
+The viewer also sends `{ type: "viewer-device", device: "mobile" | "tablet" | "desktop" }` when the template loads and every time the visitor switches device. The template sets `data-viewer-device` on `<html>`. On `mobile` and `tablet` it hides its scrollbars (scrolling still works) and shows a soft round "fingertip" cursor, as on a real phone or tablet. `desktop` brings the normal scrollbars and cursor back. The message is accepted only from the parent window and only from `https://www.studiovertix.com` or `https://studiovertix.com`. Local check builds also accept their test origin from `NEXT_PUBLIC_EXTRA_PARENT_ORIGINS`. Send it again after every `template-ready`, because a full reload inside the frame forgets it.
 
 `path` is relative to the template, e.g. `"/"` or `"/menu"`. In the viewer, always check where a message came from:
 

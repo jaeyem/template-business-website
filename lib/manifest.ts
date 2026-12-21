@@ -21,6 +21,8 @@ export function buildManifest() {
       navigate: '{ type: "template-navigate", slug, path }',
       // Added: the viewer may send this to the iframe; the template answers with template-ready.
       hello: '{ type: "viewer-hello" }',
+      // Added: the viewer may send this; on mobile and tablet the template hides its scrollbars.
+      device: '{ type: "viewer-device", device: "mobile" | "tablet" | "desktop" }',
     },
     templates: templates.map((t) => ({
       slug: t.slug,

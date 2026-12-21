@@ -19,6 +19,10 @@ import { pathInTemplate } from "./paths";
  * - Guards every click: links that would leave the template are blocked, links to other sites open
  *   in a new tab, and nothing can target or navigate the parent window. tel:, mailto: and sms:
  *   links keep their normal behaviour.
+ * - Accepts { type: "viewer-device", device: "mobile" | "tablet" | "desktop" } from the main site only
+ *   (www.studiovertix.com and studiovertix.com, plus test origins in local check builds). On mobile and
+ *   tablet the template hides its scrollbars (scrolling still works) and shows a fingertip cursor, so it
+ *   feels like the device in the viewer's frame.
  * - Blocks native form submission, so no demo form can send data or navigate.
  * - Prefetches the template's other pages shortly after load.
  */
@@ -69,6 +73,21 @@ export function FrameBridge({ slug }: { slug: string }) {
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   }, [slug]);
+
+  // viewer-device -> data-viewer-device on <html>, styled by the sheet in applyViewerDevice.
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (window.parent === window || event.source !== window.parent) return;
+      if (!PARENT_ORIGINS.includes(event.origin)) return;
+      const data = event.data as { type?: unknown; device?: unknown } | null;
+      if (data?.type !== "viewer-device") return;
+      if (data.device === "mobile" || data.device === "tablet" || data.device === "desktop") {
+        applyViewerDevice(data.device);
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
 
   // Prefetch the template's other pages once the first screen is done (see kit/Link).
   useEffect(() => {
@@ -203,6 +222,31 @@ function firstScreenImages(): Promise<unknown> {
           }),
     ),
   );
+}
+
+type ViewerDevice = "mobile" | "tablet" | "desktop";
+
+/** A fingertip: a soft grey disc, the hotspot in its centre. */
+const TOUCH_CURSOR =
+  `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='12' fill='rgba(130,130,140,0.38)' stroke='rgba(255,255,255,0.9)' stroke-width='1.5'/%3E%3C/svg%3E") 16 16, pointer`;
+
+const TOUCH = `html[data-viewer-device="mobile"], html[data-viewer-device="tablet"]`;
+
+const VIEWER_DEVICE_CSS = `
+${TOUCH} { scrollbar-width: none; }
+:is(${TOUCH}) * { scrollbar-width: none; cursor: ${TOUCH_CURSOR} !important; }
+:is(${TOUCH}) ::-webkit-scrollbar { display: none; }
+`;
+
+/** Marks the document with the viewer's device, and adds the one stylesheet that acts on it. */
+function applyViewerDevice(device: ViewerDevice) {
+  if (!document.getElementById("viewer-device-css")) {
+    const style = document.createElement("style");
+    style.id = "viewer-device-css";
+    style.textContent = VIEWER_DEVICE_CSS;
+    document.head.appendChild(style);
+  }
+  document.documentElement.dataset.viewerDevice = device;
 }
 
 /** The main site, a local test viewer, or this host's own QA page (/preview/<slug>). */

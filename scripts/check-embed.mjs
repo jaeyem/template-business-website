@@ -7,7 +7,8 @@
 //   Manifest    every v1 field present with its type, CORS answers each allowed origin (and no
 //               other), s-maxage=300 + stale-while-revalidate, every URL in it returns 200
 //   Events      template-ready exactly once per load, not before load/fonts/first-screen images;
-//               viewer-hello is answered; template-navigate on link clicks, back and forward
+//               viewer-hello is answered; viewer-device sets data-viewer-device (parent only);
+//               template-navigate on link clicks, back and forward
 //   Links       external links open a new tab with rel="noopener noreferrer"; tel:/mailto: links
 //               left alone; no link targets _top/_parent
 //   Layout      no sideways scroll on any page at any width; fixed bars never cover the footer or
@@ -40,7 +41,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const APP_PORT = 4125;
 const PARENT_PORT = 4124;
 const app = `http://localhost:${APP_PORT}`;
-const parentOrigin = `http://localhost:${PARENT_PORT}`;
+// 127.0.0.1, not localhost: a different site from the app, so the template runs in its own cross-site
+// frame (as on studiovertix.com) and site-isolation-only issues show up.
+const parentOrigin = `http://127.0.0.1:${PARENT_PORT}`;
 const MAIN = ["https://www.studiovertix.com", "https://studiovertix.com"];
 const SLUGS = ["accounting-firm", "contractor-portfolio", "plumber-modern", "restaurant-classic", "salon-editorial"];
 const DEMO_NOTE = "Demo, nothing was sent.";
@@ -84,7 +87,8 @@ const parent = http.createServer((req, res) => {
   res.writeHead(200, { "content-type": "text/html" });
   res.end(`<!doctype html><title>viewer</title><body style="margin:0"><iframe id="f" src="${app}${src}" width="${w}" height="${h}" style="border:0"></iframe>
 <script>window.messages=[];addEventListener("message",e=>{if(e.origin==="${app}")messages.push({...e.data,at:Date.now()})});
-window.hello=()=>document.getElementById("f").contentWindow.postMessage({type:"viewer-hello"},"${app}");</script></body>`);
+window.hello=()=>document.getElementById("f").contentWindow.postMessage({type:"viewer-hello"},"${app}");
+window.device=(d)=>document.getElementById("f").contentWindow.postMessage({type:"viewer-device",device:d},"${app}");</script></body>`);
 });
 parent.listen(PARENT_PORT);
 
@@ -317,6 +321,23 @@ try {
         // viewer-hello is answered.
         await page.evaluate(() => window.hello());
         if (!(await waitForMessage(page, "template-ready", p.path, 2))) fail(`${w}px ${p.path}: no template-ready in reply to viewer-hello`);
+
+        // viewer-device: phone and tablet hide the scrollbars; desktop brings them back; the template
+        // itself (not its parent) can't set it.
+        if (p.path === "/") {
+          const deviceState = () =>
+            frame.evaluate(() => [document.documentElement.dataset.viewerDevice ?? "", getComputedStyle(document.documentElement).scrollbarWidth]);
+          await frame.evaluate(() => window.postMessage({ type: "viewer-device", device: "mobile" }, "*"));
+          await sleep(100);
+          const [selfSet] = await deviceState();
+          if (selfSet) fail(`${w}px: viewer-device accepted from a source other than the parent`);
+          for (const [d, want] of [["mobile", "none"], ["tablet", "none"], ["desktop", "auto"]]) {
+            await page.evaluate((dev) => window.device(dev), d);
+            await sleep(100);
+            const [got, sw] = await deviceState();
+            if (got !== d || sw !== want) fail(`${w}px: viewer-device ${d} gave data-viewer-device="${got}", scrollbar-width ${sw} (want ${want})`);
+          }
+        }
 
         const o = await frame.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         if (o > 0) fail(`${w}px ${p.path}: horizontal overflow of ${o}px inside the iframe`);
